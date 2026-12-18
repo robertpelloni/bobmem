@@ -1,0 +1,12 @@
+[submodule "libs/mimalloc"]
+	path = libs/mimalloc
+	url = https://github.com/microsoft/mimalloc.git
+[submodule "libs/jemalloc"]
+	path = libs/jemalloc
+	url = https://github.com/jemalloc/jemalloc.git
+[submodule "libs/tcmalloc"]
+	path = libs/tcmalloc
+	url = https://github.com/google/tcmalloc.git
+[submodule "libs/bdwgc"]
+	path = libs/bdwgc
+	url = https://github.com/ivmai/bdwgc.git
