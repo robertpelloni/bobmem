@@ -41,3 +41,25 @@ family, under the same pattern as blib and btk.
 6. **Stabilization gate.** Combining work in this repo follows the gate
    Robert set Dec 18: library/tooling (btk/blib) and language (blang)
    stabilize first.
+
+---
+
+## Build instructions — added Dec 18, 2026 (documentation only; no build run)
+## Toolchain
+CMake for mimalloc and bdwgc; jemalloc is autotools (`./autogen.sh && make`); tcmalloc is Bazel-first (provision Bazel) with a CMake path. All four are drop-in allocator/GC candidates, so the harness treats them interchangeably.
+
+## Build order (against the pinned references)
+1. `libs/mimalloc` (CMake — the quickest full build). 2. `libs/bdwgc` (CMake, with its C++ and threading options on). 3. `libs/jemalloc` (autogen + make). 4. `libs/tcmalloc` last (Bazel build — toolchain provisioning is the long pole). The ivmai/bdwgc pin is the family reference; Robert's own bdwgc project is separate and untouched.
+
+## Entry points
+Per library in-tree defaults as above; allocators build as both static and shared where supported, since the preload test needs the shared form.
+
+## Verification a builder runs first
+1. Pin audit against .gitmodules and registry §8. 2. Each library's own test suite green (mimalloc's, jemalloc's `make check`, bdwgc's `make check`, tcmalloc's bazel tests). 3. Drop-in evidence: run the same allocation-heavy workload three ways — system allocator, each candidate via LD_PRELOAD, and linked — with correctness (no corruption under the stress harness) required and timings recorded as observations, not verdicts.
+
+**Standing constraints on any future build:** the pinned references are
+read-only inputs — never edit inside a submodule; all combined code lands in
+this repo's own tree. Licences are load-bearing: record provenance per
+component before absorbing anything. Any failure stops and is reported;
+nothing is claimed built on the strength of a command merely having run —
+verification output is the evidence.
